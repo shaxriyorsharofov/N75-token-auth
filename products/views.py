@@ -13,6 +13,8 @@ from rest_framework.exceptions import ValidationError
 from rest_framework.generics import GenericAPIView
 from django.db.models import Q
 from decimal import Decimal
+from rest_framework.permissions import IsAuthenticated
+
 # Create your views here.
 
 
@@ -23,12 +25,15 @@ from decimal import Decimal
 #     serializer_class = ProductSerializer
 
 class ProductListCreateView(GenericAPIView):
+    permission_classes = (IsAuthenticated, )
     serializer_class = ProductSerializer
     queryset = Product.objects.all()
     
     def get(self, request):
+        # user = request.user
+        # print(user.username, '------------------------------')
         search = self.request.query_params.get('search', None)
-        price = Decimal(self.request.query_params.get('price'))
+        price = self.request.query_params.get('price')
         if search:
             product = Product.objects.filter(Q(title__icontains=search) & Q(price__gte=price))
             if product is None:
@@ -287,11 +292,7 @@ class ProductUpdateDetailDestroyView(GenericAPIView):
 #     return Response(data)
 
 
-a = 2
-b = a
-del a
 
-print(b)
 
 
 

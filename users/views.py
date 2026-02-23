@@ -1,8 +1,8 @@
 from django.shortcuts import render
-from rest_framework import status
+from rest_framework import status, permissions
 from rest_framework.response import Response
 from .models import CustomUSer
-from .serializers import SignUpSerializer
+from .serializers import SignUpSerializer, ProfileSerializer, ProfileUpdateSerializer
 from rest_framework.views import APIView
 from django.contrib.auth import authenticate
 from rest_framework.exceptions import ValidationError
@@ -35,13 +35,51 @@ class LoginView(APIView):
         token, _ = Token.objects.get_or_create(user=user)
         
         response = {
-                'status': status.HTTP_201_CREATED,
-                'message': 'Siz ruxatdan otdingiz',
+                'message': 'Siz login qildingiz',
                 'token': str(token.key)
             }
         return Response(response)
         
-        
 
+
+class LogoutView(APIView):
+    permission_classes = (permissions.IsAuthenticated, )
+    def post(self,request):
+        request.user.auth_token.delete()
+        response={
+            'status':status.HTTP_200_OK,
+            'message':'muvaffaqiyatli logout qilindi'
+        }
+        return Response(response)
+       
+       
+class ProfileView(APIView):
+    permission_classes = (permissions.IsAuthenticated, )
+    
+    def get(self, request):
+        user = request.user
+        serializer = ProfileSerializer(user)
+        
+        response = {
+            'status': status.HTTP_200_OK,
+            'data': serializer.data
+        }
+        
+        return Response(response)
+    
+
+class ProfileUpdateView(APIView):
+    def patch(self, request):
+        user = request.user
+        serialiser = ProfileUpdateSerializer(user, data=request.data, partial=True)
+        serialiser.is_valid(raise_exception=True)
+        serialiser.save()
+    
+        
+        data = {
+            'status': True,
+            'message': "Malumotingiz ozgardi"
+        }
+        return Response(data)
         
         
